@@ -22,7 +22,7 @@ ALLOWED = [
   r"settings get secure (enabled_accessibility_services|default_input_method)",  # two named keys only: secure also holds the Android ID
   r"cat /proc/(uptime|version|cpuinfo|meminfo|swaps|vmstat|buddyinfo|loadavg|mounts)", r"cat /sys/devices/system/cpu/online",
   r"grep -H \. (/[A-Za-z0-9_./*:-]+ ?)+",
-  r"dumpsys (thermalservice|meminfo|SurfaceFlinger|display|diskstats|activity oom|activity lru|procstats --hours \d+|package dexopt|deviceidle whitelist)",
+  r"dumpsys (thermalservice|meminfo|SurfaceFlinger|display|diskstats|cpuinfo|battery|power|activity oom|activity lru|procstats --hours \d+|package dexopt|deviceidle whitelist)",
   r"du -sk (/sdcard/[A-Za-z0-9_/]+ ?)+", r"ls -l /sdcard/Download/\*\.apk",
   r"pm list packages( -[a-z0-9])*",
   r"cmd appops query-op RUN_ANY_IN_BACKGROUND (ignore|deny)",
