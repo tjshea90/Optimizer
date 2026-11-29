@@ -10,7 +10,7 @@ could write, kill, disable or install anything. Nothing here touches your Launch
 1. Download this folder from GitHub (the three files `intake.bat`, `intake.sh` and `intake-commands.txt` must stay together). Easiest: on the repo page choose **Code > Download ZIP** and open `tools/adb`.
 2. Plug the tablet in. If it asks "Allow USB debugging?", tap **Allow** (tick "always allow" if you like).
 3. **Windows:** double-click `intake.bat`. **Mac, Linux, or Git Bash on Windows:** open a terminal in the folder and run `bash intake.sh`.
-4. Wait one to two minutes while the section names scroll by. It ends with "Done: optimizer-report.txt ... Nothing on the tablet was changed."
+4. Wait two to three minutes while the section names scroll by (the list changed on 2026-11-29: **download the folder again** if you have an older copy). It ends with "Done: optimizer-report.txt ... Nothing on the tablet was changed."
 5. Send me `optimizer-report.txt` (attach it in the chat). I run it through `tools/intake.sh`, which **removes serial numbers, MAC and IP addresses, e-mail addresses and Wi-Fi names before anything is saved** to the public repository, **hides the names of installer (.apk) files in Downloads unless they are your own app builds** (only their sizes are kept), and refuses the whole file if anything key-shaped is left. The survey never lists your photos, documents or other file names.
 
 ## Tips
