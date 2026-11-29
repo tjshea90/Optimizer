@@ -14,7 +14,7 @@ could write, kill, disable or install anything. Nothing here touches your Launch
 5. Send me `optimizer-report.txt` (attach it in the chat). I run it through `tools/intake.sh`, which **removes serial numbers, MAC and IP addresses, e-mail addresses and Wi-Fi names before anything is saved** to the public repository, **hides the names of installer (.apk) files in Downloads unless they are your own app builds** (only their sizes are kept), and refuses the whole file if anything key-shaped is left. The survey never lists your photos, documents or other file names.
 
 ## Tips
-- **Run it when the tablet feels sluggish**, with your usual apps open, not right after a restart: that is when the numbers show what is slowing it down.
+- **Run it WHILE the tablet is laggy**, with your usual apps still open, not right after a restart and without closing anything first: that is when the numbers show what is slowing it down. Since 2026-11-29 the survey takes two memory samples a minute or two apart (and watches the processors for 10 seconds), so it can say what the tablet is doing RIGHT NOW (swapping? waiting for memory or storage?) instead of an average over days; it also reads battery level and temperature, which processes used the CPU lately, and a few Developer-options switches that slow a tablet when left on. Keep using the tablet normally while it runs.
 - A second run later (for example after a change we agreed on) lets us compare before and after.
 - `intake.bat` was written without a Windows machine to test on. If it prints an error, send me the message, or use `bash intake.sh` in Git Bash.
 - If you would like to read the file first: it is plain text, and the `#####` lines mark each section.
