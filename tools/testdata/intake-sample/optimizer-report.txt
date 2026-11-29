@@ -117,6 +117,9 @@ workingset_refault 640000
 allocstall_normal 4100
 allocstall_movable 900
 
+##### uptime-b
+273457.30 1203457.64
+
 ##### pressure
 grep: /proc/pressure/memory: No such file or directory
 grep: /proc/pressure/io: No such file or directory
