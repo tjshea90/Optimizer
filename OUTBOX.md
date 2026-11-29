@@ -120,3 +120,46 @@
 >
 > Still open from before, none blocking: whether to keep the Launcher's animation rule as is, and whether `main` should become the default branch.
 <!-- sha:b2f888f2a351 -->
+
+## 2026-11-29T01:59:01Z
+> **Don't build a force-stop or RAM-booster app. Two small things are worth building, and one of them you already have.** None of this has been tried on your tablet, because I can't do that from here.
+>
+> ## Why force-stopping won't help this tablet
+> - **Ordinary apps can't force-stop other apps.** The only call they get, `killBackgroundProcesses`, kills what Android would kill under memory pressure anyway ([AOSP](https://android.googlesource.com/platform/frameworks/base/+/03abb81%5E%21/)). [From Android 14 it only affects the app's own processes](https://developer.android.com/about/versions/14/behavior-changes-all), so on your Android 16 devices a booster would do nothing at all.
+> - **A closed app has to reload from storage when you reopen it.** That is slow with four small Cortex-A53 cores and eMMC storage. Your Launcher already clears Recents and force-stops on return, DuraSpeed already restrains background apps, and Android's low-memory killer runs on top. A fourth killer can only fight them.
+> - **Real force-stop needs a resident accessibility service or the shell helper.** The helper has already died within 15-27 minutes on this ROM, so both are out.
+> - **One exception.** If the survey finds a specific app working in the background, a one-time `adb` force-stop plus a background limit fixes it, and it stays stopped even across reboots. That's a PC step for a named app, not an app.
+>
+> ## What probably causes the lag
+> These are guesses from your numbers, ranked from most to least likely:
+> 1. Memory pressure. Swap was already 621 MB full when the tablet felt fine.
+> 2. Heat.
+> 3. Battery Saver. Your Launcher notes say it stays on in stock mode. I could not confirm that it slows this ROM, so treat it as a test, not a fact.
+> 4. Storage 97% full.
+> 5. One background app.
+> 6. Developer-options switches left on.
+> 7. Days of uptime.
+>
+> ## Is anything worth building?
+> | Idea | Verdict |
+> |---|---|
+> | Kill, boost or force-stop (button, timer, accessibility, helper) | No |
+> | Junk cleaner / clearing other apps' caches | No. It would empty the Browser's hotspot-saving cache; you pick files instead |
+> | Always-on watchdog | No. It costs the RAM and CPU it claims to save |
+> | Free storage and trim; ahead-of-time compile of apps you name | **Yes** |
+> | Background limits or parking for named apps | Maybe, once the survey names them |
+> | DuraSpeed off, Battery Saver off | Tests you decide |
+> | Restart habit or the ROM's scheduled power off/on | Probably the best free fix |
+> | Kernel, zram, CPU speed tuning, root | Impossible with a locked bootloader |
+> | Read-only diagnostic you have (v0.3.1) plus a small v0.4.0 | **Yes** |
+>
+> The v0.4.0 would add battery level, charging state, battery temperature and Battery Saver state to the report. It would also add buttons that open the ROM's own Memory and Running-services screens. Those screens exist on your tablet, and the Memory screen already keeps 3-24 hours of history. It needs no new permission and no background service. **I haven't started it and ne
+> [... 845 characters omitted ...]
+> r it recovers. Only then restart and note whether that fixes it.
+> 2. **If your PC is handy,** re-download `tools/adb` and run `intake.bat` while the tablet is laggy (2-3 minutes), then send me `optimizer-report.txt`.
+> 3. **Tell me go or no-go on v0.4.0.**
+>
+> Still open: how v0.3.1's storage screen behaved for you, the Launcher's animation rule, and whether `main` becomes the default branch.
+>
+> Sources: [Android 14 behavior changes](https://developer.android.com/about/versions/14/behavior-changes-all), [AOSP killBackgroundProcesses commit](https://android.googlesource.com/platform/frameworks/base/+/03abb81%5E%21/), [Android memory overview](https://developer.android.com/topic/performance/memory-overview), DuraSpeed (third-party only, MediaTek publishes none): [sysapps.bayton.org](https://sysapps.bayton.org/packages/com.mediatek.duraspeed), [dontkillmyapp.com](https://dontkillmyapp.com/ulefone).
+<!-- sha:c69b443a0b32 -->
