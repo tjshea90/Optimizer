@@ -22,5 +22,9 @@ RAM 1.91 GB total (691 MB available at the time, swap 621 MB used of 1.72 GB), 4
 **data partition 27.75 GB with only 996 MB (3%) free**, flash write 31.3 MB/s sequential + fsync, 4 KB synced writes 1.74 ms mean / 5.93 ms 95th percentile, uptime 6 days, 182 packages (138 system, 44 added),
 animation scales held at 0.0 by the Launcher during that session. Apps cannot read `/proc/vmstat` or `/proc/swaps` on this ROM.
 
+## Added 2026-11-29 from the Launcher's own capture (`research/tablet/2026-11-05-launcher-report.txt`, setting NAMES only, no values)
+The ROM's Settings app exports the Memory (`Settings$AppMemoryUsageActivity`), Running services, Battery optimisation, Battery Saver, Data usage, Storage and Developer-options screens (usable as shortcuts). SwiftKey 9.13 is installed beside the stock keyboard.
+Debug toggles that exist in the settings database (value unknown): `always_finish_activities`, `pointer_location`, `show_touches`, `debug_app`, `wait_for_debugger`. The Launcher's shell helper was not reachable (TCP `EPERM`). Meaning and ranking: `research/VERDICT_2026-11-29.md`.
+
 ## Still unknown (needs the PC survey, `tools/adb/README.md`)
 Whether the swap is zram or flash, the memory-pressure counters, which processes are resident and what each costs, the compile state of the apps, what fills the storage, DuraSpeed's effect, storage read speed, GPU strings, cpu governor and frequencies. See `research/BOUNDARIES.md` section 5.
