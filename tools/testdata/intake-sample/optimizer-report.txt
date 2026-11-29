@@ -314,4 +314,85 @@ Cache Sizes: [536870912,209715200,52428800,1048576]
 /sys/class/mmc_host/mmc0/mmc0:0001/life_time:0x01 0x01
 /sys/class/mmc_host/mmc0/mmc0:0001/pre_eol_info:0x01
 /sys/class/mmc_host/mmc0/mmc0:0001/name:DF4064
+
+##### battery
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Max charging current: 500000
+  status: 2
+  health: 2
+  present: true
+  level: 56
+  scale: 100
+  voltage: 3987
+  temperature: 412
+  technology: Li-poly
+
+##### power
+  mWakefulness=Awake
+  mIsPowered=true
+  mBatteryLevel=56
+  Wake Locks: size=1
+    PARTIAL_WAKE_LOCK              'RILJ' ACQ=-5s100ms (uid=1001 pid=1500)
+
+##### cpuinfo-recent
+Load: 5.21 / 4.80 / 4.10
+CPU usage from 290123ms to 1234ms ago (2026-01-01 11:55:11.123 to 2026-01-01 12:00:00.456):
+  31% 1100/system_server: 18% user + 13% kernel / faults: 52000 minor 140 major
+  22% 3300/app.kestrel.browser.gecko: 17% user + 5% kernel / faults: 31000 minor 90 major
+  9.5% 1450/com.android.systemui: 6.3% user + 3.2% kernel / faults: 8000 minor 12 major
+  41% TOTAL: 25% user + 12% kernel + 4% iowait + 0% irq + 0% softirq
+
+##### top-10s
+Tasks: 812 total,   2 running
+  PID USER   PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+Tasks: 812 total,   3 running
+  PID USER   PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+
+##### dev-toggles-global
+always_finish_activities=1
+debug_app=null
+force_resizable_activities=0
+low_power=1
+stay_on_while_plugged_in=0
+
+##### dev-toggles-system
+pointer_location=0
+show_touches=1
+screen_off_timeout=60000
+
+##### accessibility
+com.tj.launcher/com.tj.launcher.TjAccessibilityService
+
+##### keyboard
+com.touchtype.swiftkey/com.touchtype.KeyboardService
+
+##### sm-usage
+usage: sm list-disks [adoptable]
+       sm idle-maint [run|abort]
+       sm fstrim
+
+##### cmd-package-usage
+Package manager (package) commands:
+  compile [-m MODE | -r REASON] [-f] [-c] [--split SPLIT_NAME] [--reset] [-a | PACKAGE]
+  bg-dexopt-job
+
+##### pressure-late
+grep: /proc/pressure/memory: No such file or directory
+grep: /proc/pressure/io: No such file or directory
+grep: /proc/pressure/cpu: No such file or directory
+
+##### vmstat-late
+nr_free_pages 14000
+pgmajfault 1234256
+pswpin 528150
+pswpout 810700
+workingset_refault 692250
+allocstall_normal 4220
+allocstall_movable 900
+
+##### uptime-late
+273552.30 1203552.64
 ##### end
