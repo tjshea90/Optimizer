@@ -1,5 +1,7 @@
 # What can a RAM / process optimizer actually do on this tablet?  (TASKS R1)
 
+**2026-11-29: the owner asked "is any optimization app worth building?" (TASKS L1-L7). The answer, the ranked causes of "laggy after a couple of hours", the owner's 3-step lag test and a verdict for 25 approaches are in `research/VERDICT_2026-11-29.md`; that file wins where it differs from this one.**
+
 **STATUS (2026-11-11, updated 22:40Z): partly evidence-based.** The first draft was unverified guesses from general Android 10 knowledge. It has since been tested against the owner's answers and the Launcher/Browser repos (`research/BOUNDARIES.md`).
 `[ev]` = backed by evidence in those repos (cited); `[?]` = still a hypothesis that must be confirmed on the tablet or in the Android 10 source (`android-10.0.0_r47`) before it drives a design decision.
 Owner's answers (2026-11-11 22:08Z): a PC + USB cable and adb ARE available; the goal is a snappy tablet (fast app loading, fast Browser, no animations) with nothing broken and no interference with the custom Launcher; an accessibility service is acceptable only if it breaks or interferes with nothing.
