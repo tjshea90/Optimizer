@@ -65,6 +65,8 @@ PYEOF
 check "every command in intake-commands.txt is on the read-only allow-list (and uses no character that writes, chains or breaks the Windows runner)" 'python3 -I "$T/ro_check.py" "$LIST"'
 printf 'x|rm -rf /data/local/tmp\n' > "$T/bad1.txt"; printf 'x|cat /proc/meminfo > /sdcard/x\n' > "$T/bad2.txt"; printf 'x|dumpsys meminfo | sh\n' > "$T/bad3.txt"; printf 'x|am force-stop com.foo\n' > "$T/bad4.txt"
 check "the read-only checker itself rejects a delete, a redirect, a pipe into sh and a force-stop" '! python3 -I "$T/ro_check.py" "$T/bad1.txt" && ! python3 -I "$T/ro_check.py" "$T/bad2.txt" && ! python3 -I "$T/ro_check.py" "$T/bad3.txt" && ! python3 -I "$T/ro_check.py" "$T/bad4.txt"'
+printf 'x|settings get secure android_id\n' > "$T/bad5.txt"; printf 'x|settings list secure\n' > "$T/bad6.txt"; printf 'x|top -b -n 2 -d 10 -m 20 | sh\n' > "$T/bad7.txt"; printf 'x|top -b -n 2 -d 10 -m 20\n' > "$T/ok7.txt"
+check "the read-only checker rejects reading the Android ID, a bare settings list secure and a pipe after top, and accepts the two-sample top" '! python3 -I "$T/ro_check.py" "$T/bad5.txt" && ! python3 -I "$T/ro_check.py" "$T/bad6.txt" && ! python3 -I "$T/ro_check.py" "$T/bad7.txt" && python3 -I "$T/ro_check.py" "$T/ok7.txt"'
 check "the Windows runner reads the same list and deletes/moves/copies nothing" 'grep -q "intake-commands.txt" "$D/tools/adb/intake.bat" && ! grep -qiE "(^| )(del|rd|rmdir|erase|format|move|copy) " "$D/tools/adb/intake.bat"'
 check "the runners pass bash -n and never call adb with anything but get-state and shell" 'bash -n "$D/tools/adb/intake.sh" && ! grep -E "adb (push|pull|install|uninstall|reboot|root|remount|sideload|forward|reverse|tcpip|connect)" "$D/tools/adb/intake.sh" "$D/tools/adb/intake.bat"'
 
