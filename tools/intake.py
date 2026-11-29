@@ -135,6 +135,124 @@ def guard(fn, *a):
         return None
 
 
+# ---------------------------------------------------------------- lag-time view
+# Developer-option toggles that slow a tablet when left on: key -> (the value that means ON, "*" = any value but empty/null; what it does).
+SLOW_TOGGLES = {
+    "always_finish_activities": ("1", "Don't keep activities (every screen you leave is destroyed)"),
+    "pointer_location": ("1", "Pointer location (a debug overlay redrawn on every touch)"),
+    "show_touches": ("1", "Show taps (an extra draw on every touch)"),
+    "wait_for_debugger": ("1", "Wait for debugger"),
+    "debug_view_attributes": ("1", "View attribute debugging"),
+    "enable_gpu_debug_layers": ("1", "GPU debug layers"),
+    "force_resizable_activities": ("1", "Force activities to be resizable"),
+    "enable_freeform_support": ("1", "Freeform windows"),
+    "debug_app": ("*", "a debug app is selected"),
+    "overlay_display_devices": ("*", "simulated secondary displays"),
+}
+
+
+def parse_vmstat(text):
+    """/proc/vmstat -> {name: count}."""
+    d = {}
+    for line in text.split("\n"):
+        m = re.match(r"^(\S+)\s+(\d+)$", line)
+        if m:
+            d[m.group(1)] = int(m.group(2))
+    return d
+
+
+def psi(text):
+    """Pressure-stall files read with `grep -H .` -> {(resource, some|full): (avg10, avg60, avg300)}; empty when the kernel has none."""
+    d = {}
+    for m in re.finditer(r"^/proc/pressure/(\w+):(some|full) avg10=([\d.]+) avg60=([\d.]+) avg300=([\d.]+)", text, re.M):
+        d[(m.group(1), m.group(2))] = (float(m.group(3)), float(m.group(4)), float(m.group(5)))
+    return d
+
+
+def right_now(sec, flags):
+    """The lag-time view: what the tablet was doing DURING the survey, from the survey's own data (two memory samples a minute or two apart, pressure files,
+    battery, recent CPU users, leftover toggles). Missing sections are skipped. Adds to `flags`; returns the lines."""
+    out = []
+    a, b = parse_vmstat(sec.get("vmstat", "")), parse_vmstat(sec.get("vmstat-late", ""))
+    ua = guard(lambda: float(sec["uptime-b"].split()[0]))
+    ub = guard(lambda: float(sec["uptime-late"].split()[0]))
+    if a and b and ua is not None and ub is not None:
+        dt = ub - ua
+        if dt >= 20:
+            def one(name):
+                return (b.get(name, 0) - a.get(name, 0)) / dt
+
+            def many(prefix):
+                return (sum(v for k, v in b.items() if k.startswith(prefix)) - sum(v for k, v in a.items() if k.startswith(prefix))) / dt
+            swin, swout, major = one("pswpin"), one("pswpout"), one("pgmajfault")
+            refault = one("workingset_refault") if "workingset_refault" in b else many("workingset_refault")
+            stalls = many("allocstall")
+            out.append("- Rates over the %d s between the survey's two memory samples: swap-in %.0f pages/s (%.1f MB/s), swap-out %.0f pages/s (%.1f MB/s), major page faults %.0f/s, refaults %.0f/s, direct-reclaim stalls %.1f/s" % (
+                dt, swin, swin * 4 / 1024.0, swout, swout * 4 / 1024.0, major, refault, stalls))
+            out.append("  (a page is 4 KB; a healthy tablet is near zero; compare with the same survey right after a restart)")
+            if swin + swout >= 250 or refault >= 500 or stalls >= 1:
+                flags.append("The tablet was short of memory DURING the survey: swap %.0f pages/s in+out (%.1f MB/s), refaults %.0f/s, reclaim stalls %.1f/s over %d s. Rule of thumb, not a verdict: near zero is healthy." % (
+                    swin + swout, (swin + swout) * 4 / 1024.0, refault, stalls, dt))
+        else:
+            out.append("- The two memory samples were only %d s apart: too short for rates (the survey normally takes 1-2 minutes)." % dt)
+    cur = psi(sec.get("pressure-late", "")) or psi(sec.get("pressure", ""))
+    if cur:
+        parts = ["%s %s %.1f / %.1f / %.1f%%" % ((res, kind) + cur[(res, kind)]) for res in ("memory", "io", "cpu") for kind in ("some", "full") if (res, kind) in cur]
+        out.append("- Pressure stall, share of time tasks waited (last 10 s / 1 min / 5 min): " + "; ".join(parts))
+        for res, what in (("memory", "memory"), ("io", "storage")):
+            v = cur.get((res, "some"))
+            if v and v[1] >= 20:
+                flags.append("Tasks waited for %s %.0f%% of the last minute (pressure stall). Rule of thumb: above about 20%% the tablet feels slow." % (what, v[1]))
+    bat = sec.get("battery", "")
+    lvl = re.search(r"^\s*level:\s*(\d+)", bat, re.M)
+    tmp = re.search(r"^\s*temperature:\s*(-?\d+)", bat, re.M)
+    if lvl or tmp:
+        ac, usb, wl = (re.search(r"%s powered:\s*true" % k, bat) for k in ("AC", "USB", "Wireless"))
+        src = "charging on AC" if ac else ("charging on USB" if usb else ("charging wirelessly" if wl else "not charging"))
+        t10 = int(tmp.group(1)) if tmp else None
+        out.append("- Battery: %s%%, %s, %s" % (lvl.group(1) if lvl else "?", ("%.1f C" % (t10 / 10.0)) if t10 is not None else "temperature n/a", src))
+        if t10 is not None and t10 >= 400:
+            flags.append("The battery reads %.1f C at survey time: a warm tablet may throttle its CPU (the in-app report shows the thermal status too)." % (t10 / 10.0))
+    pw = [l.strip() for l in sec.get("power", "").split("\n") if l.strip() and not l.startswith("grep:")]
+    if pw:
+        out.append("- Power manager (filtered lines): " + " | ".join(pw[:12])[:600])
+    ci = sec.get("cpuinfo-recent", "")
+    ld = re.search(r"^Load:\s*([\d.]+)\s*/\s*([\d.]+)\s*/\s*([\d.]+)", ci, re.M)
+    rows = [(float(m.group(1)), m.group(3)) for m in re.finditer(r"^\s*([\d.]+)%\s+(\d+)/(\S+?):\s+[\d.]+%\s+user", ci, re.M)]
+    tot = re.search(r"^\s*([\d.]+)%\s+TOTAL:\s+([\d.]+)%\s+user\s+\+\s+([\d.]+)%\s+kernel(?:\s+\+\s+([\d.]+)%\s+iowait)?", ci, re.M)
+    if ld:
+        out.append("- Load average (1 / 5 / 15 min): %s / %s / %s" % ld.groups())
+    if rows:
+        out.append("- Busiest recently (dumpsys cpuinfo, % as it prints them): " + "; ".join("%s %s%%" % (n, p) for p, n in sorted(rows, reverse=True)[:8]))
+    if tot:
+        out.append("- CPU total in that window: %s%% (user %s%%, kernel %s%%%s)" % (tot.group(1), tot.group(2), tot.group(3), (", waiting for storage %s%%" % tot.group(4)) if tot.group(4) else ""))
+    tg = {}
+    for label in ("dev-toggles-global", "dev-toggles-system"):
+        for line in sec.get(label, "").split("\n"):
+            m = re.match(r"^([A-Za-z0-9_.]+)=(.*)$", line.strip())
+            if m:
+                tg[m.group(1)] = m.group(2).strip()
+    if tg:
+        on = [txt for key, (want, txt) in SLOW_TOGGLES.items() if key in tg and ((want == "*" and tg[key] not in ("", "null")) or tg[key] == want)]
+        if on:
+            flags.append("Developer-option toggles are ON and slow the tablet: " + "; ".join(on) + ". Switch them off in Settings > Developer options (the owner decides).")
+        if tg.get("low_power") == "1":
+            flags.append("Battery Saver was ON during the survey (low_power=1): it restricts background work and may slow the CPU on this ROM [unverified]; see research/VERDICT_2026-11-29.md section 2.")
+        shown = [k for k in sorted(tg) if k in SLOW_TOGGLES or k in ("low_power", "low_power_sticky", "stay_on_while_plugged_in")]
+        out.append("- Toggles read: " + (", ".join("%s=%s" % (k, tg[k]) for k in shown) if shown else "none of the watched ones exist"))
+    acc, ime = sec.get("accessibility", "").strip(), sec.get("keyboard", "").strip()
+    if acc or ime:
+        out.append("- Accessibility services enabled: %s; default keyboard: %s" % (acc.replace("\n", " ") or "n/a", ime.replace("\n", " ") or "n/a"))
+    caps = []
+    for name, txt, words in (("sm", sec.get("sm-usage", ""), ("idle-maint", "fstrim")), ("cmd package", sec.get("cmd-package-usage", ""), ("compile", "bg-dexopt-job", "--reset"))):
+        if txt.strip():
+            have = [w for w in words if w in txt]
+            caps.append("%s lists: %s" % (name, ", ".join(have) if have else "none of " + "/".join(words)))
+    if caps:
+        out.append("- What this ROM's shell tools offer: " + "; ".join(caps))
+    return out
+
+
 # ---------------------------------------------------------------- facts
 def build_facts(sec, source, date, counts):
     flags, lines = [], []
