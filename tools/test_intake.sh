@@ -17,7 +17,9 @@ FIX="$D/tools/testdata/intake-sample/optimizer-report.txt"
 cat > "$T/ro_check.py" <<'PYEOF'
 import re, sys
 ALLOWED = [
-  r"date", r"getprop", r"wm (size|density)", r"df -h", r"top -b -n 1 -m \d+", r"ps -A -o [A-Z,]+",
+  r"date", r"getprop", r"wm (size|density)", r"df -h", r"top -b -n [12] (-d \d+ )?-m \d+", r"ps -A -o [A-Z,]+",
+  r"sm", r"cmd package",  # a bare command prints its usage text and changes nothing
+  r"settings get secure (enabled_accessibility_services|default_input_method)",  # two named keys only: secure also holds the Android ID
   r"cat /proc/(uptime|version|cpuinfo|meminfo|swaps|vmstat|buddyinfo|loadavg|mounts)", r"cat /sys/devices/system/cpu/online",
   r"grep -H \. (/[A-Za-z0-9_./*:-]+ ?)+",
   r"dumpsys (thermalservice|meminfo|SurfaceFlinger|display|diskstats|activity oom|activity lru|procstats --hours \d+|package dexopt|deviceidle whitelist)",
