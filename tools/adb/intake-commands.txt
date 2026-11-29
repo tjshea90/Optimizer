@@ -68,3 +68,20 @@ du-shared|du -sk /sdcard/Download /sdcard/DCIM /sdcard/Pictures /sdcard/Movies /
 download-apks|ls -l /sdcard/Download/*.apk
 f2fs|grep -H . /sys/fs/f2fs/*/free_segments /sys/fs/f2fs/*/dirty_segments /sys/fs/f2fs/*/lifetime_write_kbytes
 emmc-health|grep -H . /sys/class/mmc_host/mmc0/mmc0:*/life_time /sys/class/mmc_host/mmc0/mmc0:*/pre_eol_info /sys/class/mmc_host/mmc0/mmc0:*/name /sys/class/mmc_host/mmc0/mmc0:*/rev /sys/class/mmc_host/mmc0/mmc0:*/fwrev
+
+# --- lag-time additions (2026-11-29): run the survey WHILE the tablet is laggy. Battery, heat, what the CPU did lately, leftover developer toggles, what this ROM's own tools offer
+battery|dumpsys battery
+power|dumpsys power | grep -i -E 'mWakefulness=|battery saver|low power|mIsPowered|mBatteryLevel|wake_lock'
+cpuinfo-recent|dumpsys cpuinfo
+top-10s|top -b -n 2 -d 10 -m 20
+dev-toggles-global|settings list global | grep -i -E 'always_finish|debug|gpu|force_resizable|freeform|overlay|wait_for|low_power|wifi_scan|wifi_wakeup|stay_on'
+dev-toggles-system|settings list system | grep -i -E 'pointer_location|show_touches|screen_off_timeout|accelerometer_rotation'
+accessibility|settings get secure enabled_accessibility_services
+keyboard|settings get secure default_input_method
+sm-usage|sm
+cmd-package-usage|cmd package
+
+# --- the second memory sample: keep these three LAST so the two samples (vmstat + uptime-b, and these) are as far apart as the run allows; FACTS.md turns them into per-second rates
+pressure-late|grep -H . /proc/pressure/memory /proc/pressure/io /proc/pressure/cpu
+vmstat-late|cat /proc/vmstat
+uptime-late|cat /proc/uptime
