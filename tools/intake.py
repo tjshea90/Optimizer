@@ -304,6 +304,11 @@ def build_facts(sec, source, date, counts):
         lines.append("- Since boot (%s): major page faults %s (%s), refaults %s (%s), swapped in %s / out %s pages, direct-reclaim stalls %s (%s)" % (
             human_secs(uptime), vm.get("pgmajfault", "n/a"), per_hour(vm.get("pgmajfault")), refault, per_hour(refault), vm.get("pswpin", "n/a"), vm.get("pswpout", "n/a"), stalls, per_hour(stalls)))
 
+    # ---- what the tablet was doing during the survey itself (run the survey while it is laggy)
+    rn = right_now(sec, flags)
+    if rn:
+        lines += ["", "## Right now (lag-time view: the survey's two memory samples, battery, CPU users, toggles)"] + rn
+
     # ---- who uses the memory
     dm = sec.get("dumpsys-meminfo", "")
     blk = re.search(r"Total PSS by process:(.*?)(?:\n\s*Total PSS by OOM adjustment:|\Z)", dm, re.S)
